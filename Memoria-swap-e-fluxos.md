@@ -27,15 +27,16 @@ Função **`getMemoryHardwareProfile(useSwap)`** escolhe o perfil:
 ## Fluxo geral — **com swap** (`useSwap === true`)
 
 ```mermaid
+%%{init: {'flowchart': {'useMaxWidth': false, 'padding': 20, 'nodeSpacing': 50, 'rankSpacing': 55}, 'themeVariables': {'fontSize': '13px'}}}%%
 flowchart TD
-  A[Criar processo / alocar blocos] --> B{Algoritmo blockScaling}
-  B -->|First / Best / Worst Fit| C[Alocação contígua só na RAM]
-  B -->|FIFO LRU NRU| D[Paginação com limite de residentes na RAM]
-  D --> E[Até 5 blocos 1 página na RAM por processo]
-  E --> F[Restantes nos slots swapBlocks]
-  F --> G[Se RAM cheia: vítimas segundo FIFO/LRU/NRU enviam páginas para swap]
-  G --> H[BringToPhysicalMemory pode trazer do swap]
-  H --> I[Se precisar: move bloco RAM para swap tail preferencial]
+  A["Criar processo /<br/>alocar blocos"] --> B{"Algoritmo<br/>blockScaling"}
+  B -->|"First / Best /<br/>Worst Fit"| C["Alocação contígua<br/>só na RAM"]
+  B -->|"FIFO / LRU /<br/>NRU"| D["Paginação com limite<br/>de residentes na RAM"]
+  D --> E["1 página na RAM<br/>(5 blocos) por processo"]
+  E --> F["Resto nos slots<br/>swapBlocks"]
+  F --> G["RAM cheia: vítimas<br/>→ swap (FIFO/LRU/NRU)"]
+  G --> H["BringToPhysicalMemory<br/>traz do swap"]
+  H --> I["Se preciso: RAM → swap<br/>(preferência tail)"]
 ```
 
 Pontos importantes:
@@ -51,16 +52,17 @@ Pontos importantes:
 ## Fluxo geral — **sem swap** (`useSwap === false`)
 
 ```mermaid
+%%{init: {'flowchart': {'useMaxWidth': false, 'padding': 20, 'nodeSpacing': 50, 'rankSpacing': 55}, 'themeVariables': {'fontSize': '13px'}}}%%
 flowchart TD
-  A[Criar processo / alocar blocos] --> B{Algoritmo blockScaling}
-  B -->|First / Best / Worst Fit| C[Encaixe na RAM 120 blocos]
-  B -->|FIFO LRU NRU| D[runPagingAllocateRamOnly]
-  D --> E[Aloca só na RAM até caber]
-  E --> F{RAM cheia?}
-  F -->|Sim| G[Evict processo inteiro da RAM]
-  G --> H[FIFO LRU NRU escolhem vítima]
+  A["Criar processo /<br/>alocar blocos"] --> B{"Algoritmo<br/>blockScaling"}
+  B -->|"First / Best /<br/>Worst Fit"| C["Encaixe na RAM<br/>(120 blocos)"]
+  B -->|"FIFO / LRU /<br/>NRU"| D["runPagingAllocate<br/>RamOnly"]
+  D --> E["Aloca só na RAM<br/>até caber"]
+  E --> F{"RAM<br/>cheia?"}
+  F -->|Sim| G["Evict: processo<br/>inteiro da RAM"]
+  G --> H["FIFO / LRU / NRU<br/>escolhem vítima"]
   H --> E
-  F -->|Não| I[Processo residente só em RAM]
+  F -->|Não| I["Processo só<br/>em RAM"]
 ```
 
 Pontos importantes:
